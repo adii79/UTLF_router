@@ -1,0 +1,27 @@
+menu "CC1101 radio"
+
+    config CC1101_SPI_HOST
+        int "SPI host (1=SPI2, 2=SPI3)"
+        default 1
+
+    config CC1101_PIN_SCLK
+        int "SCLK GPIO"
+        default 12
+
+    config CC1101_PIN_MISO
+        int "MISO GPIO"
+        default 13
+
+    config CC1101_PIN_MOSI
+        int "MOSI GPIO"
+        default 11
+
+    config CC1101_PIN_CS
+        int "CSn GPIO"
+        default 10
+
+    config CC1101_PIN_GDO0
+        int "GDO0 GPIO (end-of-packet interrupt)"
+        default 9
+
+endmenu

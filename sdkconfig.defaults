@@ -1,0 +1,23 @@
+# --- Target ---------------------------------------------------------
+CONFIG_IDF_TARGET="esp32s3"
+
+# --- Flash / partitions (BLE + app need more than the 2MB default) --
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="4MB"
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
+
+# --- Bluetooth: NimBLE host on the built-in BLE controller ----------
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BT_CONTROLLER_ENABLED=y
+CONFIG_BT_NIMBLE_ROLE_PERIPHERAL=y
+CONFIG_BT_NIMBLE_ROLE_BROADCASTER=y
+# Not a central/observer — trim the host.
+# CONFIG_BT_NIMBLE_ROLE_CENTRAL is not set
+# CONFIG_BT_NIMBLE_ROLE_OBSERVER is not set
+
+# --- FreeRTOS: 1 ms tick for tight superframe timing ----------------
+CONFIG_FREERTOS_HZ=1000
+
+# --- Log level ------------------------------------------------------
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
