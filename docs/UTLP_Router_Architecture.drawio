@@ -1,0 +1,704 @@
+<mxfile host="65bd71144e">
+    <diagram id="page-layers" name="1 · Layered Architecture">
+        <mxGraphModel dx="1626" dy="797" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1000" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="l_title" value="UTLP Router — Layered Architecture (top = app, bottom = portable / hardware)" style="text;html=1;fontSize=18;fontStyle=1;align=left;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="20" width="1100" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="lbl_app" value="External&#xa;(Mobile App)" style="text;html=1;align=right;verticalAlign=middle;fontStyle=2;fontColor=#555555;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="70" width="180" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="lbl_ble" value="BLE Transport" style="text;html=1;align=right;verticalAlign=middle;fontStyle=2;fontColor=#555555;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="170" width="180" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="lbl_glue" value="Application glue" style="text;html=1;align=right;verticalAlign=middle;fontStyle=2;fontColor=#555555;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="270" width="180" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="lbl_svc" value="Services / Codec" style="text;html=1;align=right;verticalAlign=middle;fontStyle=2;fontColor=#555555;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="360" width="180" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="lbl_core" value="Protocol Core&#xa;(portable C)" style="text;html=1;align=right;verticalAlign=middle;fontStyle=2;fontColor=#555555;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="480" width="180" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="lbl_phy" value="PHY hooks" style="text;html=1;align=right;verticalAlign=middle;fontStyle=2;fontColor=#555555;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="590" width="180" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="lbl_drv" value="Radio Driver" style="text;html=1;align=right;verticalAlign=middle;fontStyle=2;fontColor=#555555;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="680" width="180" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="lbl_tube" value="External&#xa;(STM32 tubes)" style="text;html=1;align=right;verticalAlign=middle;fontStyle=2;fontColor=#555555;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="790" width="180" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="c_app" value="Mobile App&#xa;(BLE central)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="520" y="70" width="280" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="c_ble" value="router_ble&#xa;NimBLE peripheral · 1 GATT service&#xa;CMD / EVT / DEV / INFO" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" parent="1" vertex="1">
+                    <mxGeometry x="480" y="170" width="360" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="c_main" value="main.c — app glue&#xa;mutex (s_router) · superframe task @40fps · identity (MAC→net_seed) · evt overrides" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ededed;strokeColor=#666666;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="300" y="270" width="760" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="c_ctl" value="router_ctl&#xa;BLE byte codec&#xa;(CMD/EVT/DEV)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" parent="1" vertex="1">
+                    <mxGeometry x="320" y="360" width="220" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="c_store" value="router_store&#xa;NVS persistence&#xa;(pairings blob)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" parent="1" vertex="1">
+                    <mxGeometry x="570" y="360" width="220" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="c_btn" value="router_btn&#xa;1 GPIO gestures&#xa;short / long hold" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" parent="1" vertex="1">
+                    <mxGeometry x="840" y="360" width="220" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="c_core" value="utlp_router — master state machine + scheduler&#xa;registry (≤64 devices) · beacon · poll round-robin · downlink TX · DMX · effects · channel hop" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="300" y="480" width="600" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="c_evt" value="utlp_events&#xa;weak callbacks&#xa;joined / lost / status" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;dashed=1;" parent="1" vertex="1">
+                    <mxGeometry x="940" y="480" width="220" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="c_phy" value="utlp_phy — 3 hooks:  utlp_phy_send()  ·  utlp_phy_set_channel()  ·  utlp_phy_timestamp()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;dashed=1;" parent="1" vertex="1">
+                    <mxGeometry x="300" y="590" width="600" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="c_drv" value="cc1101 — SPI driver + PHY hook impl&#xa;register config (868 MHz / ~40 kBaud 2-FSK) · TX FIFO · GDO0 ISR → rx_task" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="300" y="680" width="600" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="c_tube" value="STM32 light tubes&#xa;(UTLP slaves)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="520" y="790" width="280" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;startArrow=block;strokeColor=#82b366;" parent="1" source="c_app" target="c_ble" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e1l" value="BLE / GATT" style="text;html=1;fontSize=10;fontColor=#558b2f;" parent="1" vertex="1">
+                    <mxGeometry x="810" y="135" width="90" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" parent="1" source="c_ble" target="c_main" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e2l" value="cmd_cb / dev_cb / info_cb · notify" style="text;html=1;fontSize=10;" parent="1" vertex="1">
+                    <mxGeometry x="845" y="232" width="200" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" parent="1" source="c_main" target="c_ctl" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" parent="1" source="c_main" target="c_store" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" parent="1" source="c_main" target="c_btn" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" parent="1" source="c_ctl" target="c_core" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" parent="1" source="c_store" target="c_core" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;dashed=1;strokeColor=#6c8ebf;" parent="1" source="c_core" target="c_evt" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;dashed=1;strokeColor=#6c8ebf;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" parent="1" source="c_evt" target="c_main" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e9l" value="events bubble up&#xa;→ BLE notify" style="text;html=1;fontSize=10;fontColor=#6c8ebf;" parent="1" vertex="1">
+                    <mxGeometry x="1040" y="330" width="120" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" parent="1" source="c_core" target="c_phy" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e11" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;dashed=1;" parent="1" source="c_phy" target="c_drv" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e11l" value="implemented by" style="text;html=1;fontSize=10;" parent="1" vertex="1">
+                    <mxGeometry x="905" y="650" width="110" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;startArrow=block;strokeColor=#d79b00;" parent="1" source="c_drv" target="c_tube" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e12l" value="CC1101 UHF (half-duplex)" style="text;html=1;fontSize=10;fontColor=#d79b00;" parent="1" vertex="1">
+                    <mxGeometry x="810" y="755" width="170" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="note1" value="The utlp/ core has ZERO ESP dependencies — it reaches hardware only via the 3 utlp_phy_* hooks and emits app events via 3 weak utlp_evt_* callbacks. That is what makes it host-unit-testable." style="text;html=1;align=left;verticalAlign=top;fillColor=#fff2cc;strokeColor=#d6b656;rounded=1;spacing=8;" parent="1" vertex="1">
+                    <mxGeometry x="940" y="600" width="220" height="140" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="page-runtime" name="2 · Runtime Flow &amp; Concurrency">
+        <mxGraphModel dx="1626" dy="797" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1000" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="r_title" value="Runtime Flow &amp; Concurrency — three contexts, one shared state (s_router), serialised by a recursive mutex" style="text;html=1;fontSize=16;fontStyle=1;align=left;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="20" width="1200" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="boot" value="app_main() — boot sequence" style="swimlane;rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;startSize=26;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="70" width="320" height="430" as="geometry"/>
+                </mxCell>
+                <mxCell id="b1" value="1 · create recursive mutex s_lock" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;" parent="boot" vertex="1">
+                    <mxGeometry x="20" y="36" width="280" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="b2" value="2 · esp_read_mac → s_router_id (net_seed)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;" parent="boot" vertex="1">
+                    <mxGeometry x="20" y="78" width="280" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="b3" value="3 · utlp_router_init(&amp;s_router, net_seed)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" parent="boot" vertex="1">
+                    <mxGeometry x="20" y="120" width="280" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="b4" value="4 · cc1101_init(on_radio_rx)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" parent="boot" vertex="1">
+                    <mxGeometry x="20" y="162" width="280" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="b5" value="5 · router_ble_init(...)  [brings up NVS]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" parent="boot" vertex="1">
+                    <mxGeometry x="20" y="204" width="280" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="b6" value="6 · router_store_load(&amp;s_router)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" parent="boot" vertex="1">
+                    <mxGeometry x="20" y="246" width="280" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="b7" value="7 · router_btn_init(short, long)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" parent="boot" vertex="1">
+                    <mxGeometry x="20" y="288" width="280" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="b8" value="8 · xTaskCreate(router_task) @40fps" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontStyle=1;" parent="boot" vertex="1">
+                    <mxGeometry x="20" y="330" width="280" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="b9" value="→ enters steady state (3 contexts below)" style="text;html=1;align=center;fontStyle=2;fontColor=#555555;" parent="boot" vertex="1">
+                    <mxGeometry x="20" y="372" width="280" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="shared" value="s_router : utlp_router_t&#xa;(device registry · clock · sf_id · poll cursor · auto_pair)&#xa;⟲ guarded by s_lock (recursive mutex)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="540" y="540" width="360" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="ctxA" value="Context A — router_task (every 25 ms)" style="swimlane;rounded=1;whiteSpace=wrap;html=1;fillColor=#eef6ff;strokeColor=#6c8ebf;startSize=26;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="440" y="70" width="300" height="360" as="geometry"/>
+                </mxCell>
+                <mxCell id="a0" value="vTaskDelayUntil(25 ms)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;" parent="ctxA" vertex="1">
+                    <mxGeometry x="30" y="36" width="240" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="a1" value="LOCK · utlp_router_tick()" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" parent="ctxA" vertex="1">
+                    <mxGeometry x="30" y="76" width="240" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="a2" value="tick = timestamp() · sf_id++" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;" parent="ctxA" vertex="1">
+                    <mxGeometry x="30" y="116" width="240" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="a3" value="set_channel(hop_channel)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" parent="ctxA" vertex="1">
+                    <mxGeometry x="30" y="156" width="240" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="a4" value="emit_beacon() → BROADCAST" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" parent="ctxA" vertex="1">
+                    <mxGeometry x="30" y="196" width="240" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="a5" value="poll ONE device (round-robin, POLL)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" parent="ctxA" vertex="1">
+                    <mxGeometry x="30" y="236" width="240" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="a6" value="liveness: miss &gt; 8 → offline + evt_lost" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" parent="ctxA" vertex="1">
+                    <mxGeometry x="30" y="276" width="240" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="a7" value="UNLOCK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;" parent="ctxA" vertex="1">
+                    <mxGeometry x="30" y="316" width="240" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="ctxB" value="Context B — cc1101_rx task (GDO0 IRQ)" style="swimlane;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff6ee;strokeColor=#d79b00;startSize=26;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="780" y="70" width="300" height="360" as="geometry"/>
+                </mxCell>
+                <mxCell id="rb0" value="GDO0 negedge ISR → give semaphore" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;" parent="ctxB" vertex="1">
+                    <mxGeometry x="30" y="36" width="240" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="rb1" value="read RXBYTES (handle overflow)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" parent="ctxB" vertex="1">
+                    <mxGeometry x="30" y="80" width="240" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="rb2" value="read length byte + burst payload" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" parent="ctxB" vertex="1">
+                    <mxGeometry x="30" y="120" width="240" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="rb3" value="read 2 status bytes · check CRC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" parent="ctxB" vertex="1">
+                    <mxGeometry x="30" y="160" width="240" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="rb4" value="rssi = raw/2 − 74 · lqi" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;" parent="ctxB" vertex="1">
+                    <mxGeometry x="30" y="200" width="240" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="rb5" value="on_radio_rx() → LOCK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;" parent="ctxB" vertex="1">
+                    <mxGeometry x="30" y="240" width="240" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="rb6" value="utlp_router_on_rx(f,len,rssi,lqi)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" parent="ctxB" vertex="1">
+                    <mxGeometry x="30" y="280" width="240" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="rb7" value="ADV / STATUS_RESP / ACK → UNLOCK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;" parent="ctxB" vertex="1">
+                    <mxGeometry x="30" y="320" width="240" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="ctxC" value="Context C — NimBLE host task (GATT)" style="swimlane;rounded=1;whiteSpace=wrap;html=1;fillColor=#eefaee;strokeColor=#82b366;startSize=26;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="1120" y="70" width="240" height="360" as="geometry"/>
+                </mxCell>
+                <mxCell id="cc0" value="app writes CMD char" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" parent="ctxC" vertex="1">
+                    <mxGeometry x="20" y="40" width="200" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="cc1" value="gatt_access() → on_ble_cmd" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;" parent="ctxC" vertex="1">
+                    <mxGeometry x="20" y="86" width="200" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="cc2" value="LOCK · router_ctl_on_cmd()" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" parent="ctxC" vertex="1">
+                    <mxGeometry x="20" y="132" width="200" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="cc3" value="dispatch → utlp_router_*" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" parent="ctxC" vertex="1">
+                    <mxGeometry x="20" y="178" width="200" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="cc4" value="if dirty → router_store_save" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" parent="ctxC" vertex="1">
+                    <mxGeometry x="20" y="224" width="200" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="cc5" value="UNLOCK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;" parent="ctxC" vertex="1">
+                    <mxGeometry x="20" y="270" width="200" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="cc6" value="DEV/INFO read → devsnap / info" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" parent="ctxC" vertex="1">
+                    <mxGeometry x="20" y="316" width="200" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="eA" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;startArrow=block;strokeColor=#6c8ebf;" parent="1" source="ctxA" target="shared" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eB" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;startArrow=block;strokeColor=#d79b00;" parent="1" source="ctxB" target="shared" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eC" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;startArrow=block;strokeColor=#82b366;" parent="1" source="ctxC" target="shared" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eboot" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;dashed=1;" parent="1" source="boot" target="ctxA" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rnote" value="All three contexts take s_lock before touching s_router, so the periodic tick, the radio RX path and BLE commands never race. Effects / DMX / commands are injected by Context C BETWEEN ticks — not inside the tick." style="text;html=1;align=left;verticalAlign=top;fillColor=#fff2cc;strokeColor=#d6b656;rounded=1;spacing=8;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="540" width="460" height="110" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="page-ble" name="3 · BLE GATT API">
+        <mxGraphModel dx="1626" dy="797" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1100" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="g_title" value="BLE GATT Control Link — router_ble (NimBLE peripheral)" style="text;html=1;fontSize=16;fontStyle=1;align=left;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="20" width="900" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="adv" value="Advertised as &quot;utlp-router-XXXX&quot;  ·  flags: GEN_DISC + BR/EDR unsupported  ·  128-bit service UUID in adv data" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="60" width="900" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="svc" value="Primary Service  —  A1B2C3D4-1000-4000-8000-0000000000 01" style="swimlane;rounded=1;whiteSpace=wrap;html=1;fillColor=#eefaee;strokeColor=#82b366;startSize=30;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="120" width="900" height="320" as="geometry"/>
+                </mxCell>
+                <mxCell id="ch_cmd" value="CMD   …0002&#xa;Props: WRITE / WRITE_NO_RSP&#xa;app → router commands" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" parent="svc" vertex="1">
+                    <mxGeometry x="20" y="44" width="200" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="ch_evt" value="EVT   …0003&#xa;Props: NOTIFY&#xa;router → app events" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" parent="svc" vertex="1">
+                    <mxGeometry x="240" y="44" width="200" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="ch_dev" value="DEV   …0004&#xa;Props: READ&#xa;registry snapshot" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;" parent="svc" vertex="1">
+                    <mxGeometry x="460" y="44" width="200" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="ch_info" value="INFO  …0005&#xa;Props: READ&#xa;stable router identity" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;" parent="svc" vertex="1">
+                    <mxGeometry x="680" y="44" width="200" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="dev_layout" value="DEV read layout:&#xa;u8 count, then per device →&#xa;static_id:u32 · addr:u8 · group_mask:32B · dev_type:u8 · rssi:i8 · online:u8" style="text;html=1;align=left;verticalAlign=top;fillColor=#f6effa;strokeColor=#9673a6;rounded=1;spacing=8;" parent="svc" vertex="1">
+                    <mxGeometry x="460" y="140" width="420" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="info_layout" value="INFO read layout (LE):&#xa;mac[6] · router_id:u32 · fw_major:u8 · fw_minor:u8 · name_len:u8 · name[name_len]" style="text;html=1;align=left;verticalAlign=top;fillColor=#f6f6f6;strokeColor=#666666;rounded=1;spacing=8;" parent="svc" vertex="1">
+                    <mxGeometry x="460" y="230" width="420" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="api_layout" value="API (router_ble.h):&#xa;router_ble_init(name, cmd_cb, dev_cb, info_cb) → esp_err_t&#xa;router_ble_notify(data, len) → 0 / −1 (no sub) / −2,−3 (mbuf/notify)&#xa;router_ble_connected() → bool" style="text;html=1;align=left;verticalAlign=top;fillColor=#ffffff;strokeColor=#999999;rounded=1;spacing=8;" parent="svc" vertex="1">
+                    <mxGeometry x="20" y="140" width="420" height="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="cmd_tbl" value="CMD opcodes  (byte0 = opcode, handled by router_ctl_on_cmd)" style="swimlane;rounded=1;whiteSpace=wrap;html=1;fillColor=#fffdf5;strokeColor=#d6b656;startSize=28;fontStyle=1;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="470" width="640" height="430" as="geometry"/>
+                </mxCell>
+                <mxCell id="cmd_rows" value="0x01  ARM_PAIR        — enter pair mode (listen on ch0)&#xa;0x02  DISARM_PAIR     — leave pair mode&#xa;0x03  PAIR_OK         + u32 static_id → assign one device&#xa;0x04  UNPAIR          + u8 addr&#xa;0x05  SET_GROUPS      + u8 addr, u8[32] group_mask&#xa;0x06  EFFECT          + u8 mode, u8 target, utlp_effect_t&#xa;0x07  DMX             + u16 universe, u8 len, data[len]&#xa;0x08  STATUS_REQ      + u8 addr&#xa;0x09  PAIR_ALL        — enrol every discovered tube&#xa;0x0A  AUTO_PAIR       + u8 enable (assign on sight)" style="text;html=1;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=12;spacing=10;" parent="cmd_tbl" vertex="1">
+                    <mxGeometry x="16" y="36" width="608" height="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="cmd_note" value="router_ctl_on_cmd() returns 1 (dirty → re-save NVS) for PAIR_OK / UNPAIR / SET_GROUPS / PAIR_ALL / AUTO_PAIR; 0 for transient EFFECT / DMX / STATUS_REQ." style="text;html=1;align=left;verticalAlign=top;fillColor=#fff2cc;strokeColor=#d6b656;rounded=1;spacing=8;" parent="cmd_tbl" vertex="1">
+                    <mxGeometry x="16" y="334" width="608" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="evt_tbl" value="EVT opcodes  (byte0 = type, encoded by router_ctl_enc_*)" style="swimlane;rounded=1;whiteSpace=wrap;html=1;fillColor=#f7faff;strokeColor=#6c8ebf;startSize=28;fontStyle=1;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="720" y="470" width="640" height="430" as="geometry"/>
+                </mxCell>
+                <mxCell id="evt_rows" value="0x81  DEVICE_JOINED   u32 static_id, u8 addr, i8 rssi        (len 7)&#xa;0x82  DEVICE_LOST     u8 addr                                (len 2)&#xa;0x83  STATUS          u8 addr, utlp_status_t                 (len 2+N)" style="text;html=1;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=12;spacing=10;" parent="evt_tbl" vertex="1">
+                    <mxGeometry x="16" y="36" width="608" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="evt_src" value="Source: utlp_router emits weak utlp_evt_device_joined / _lost / _status → main.c overrides → router_ctl_enc_* → router_ble_notify() to the subscribed central." style="text;html=1;align=left;verticalAlign=top;fillColor=#eef6ff;strokeColor=#6c8ebf;rounded=1;spacing=8;" parent="evt_tbl" vertex="1">
+                    <mxGeometry x="16" y="170" width="608" height="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="evt_sizes" value="Notify buffer sizing macros (router_ctl.h):&#xa;ROUTER_CTL_EVT_JOINED_LEN = 7&#xa;ROUTER_CTL_EVT_LOST_LEN   = 2&#xa;ROUTER_CTL_EVT_STATUS_LEN = 2 + sizeof(utlp_status_t)" style="text;html=1;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=12;fillColor=#ffffff;strokeColor=#999999;rounded=1;spacing=8;" parent="evt_tbl" vertex="1">
+                    <mxGeometry x="16" y="286" width="608" height="120" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="page-cc1101" name="4 · CC1101 Radio &amp; PHY">
+        <mxGraphModel dx="1626" dy="797" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1050" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="cc_title" value="CC1101 UHF Driver — half-duplex (idle = RX), 868 MHz / ~40 kBaud 2-FSK · variable length + CRC" style="text;html=1;fontSize=16;fontStyle=1;align=left;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="20" width="1100" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="wire" value="SPI wiring (menuconfig → CC1101 radio)" style="swimlane;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff6ee;strokeColor=#d79b00;startSize=28;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="70" width="320" height="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="wire_rows" value="SCLK      → GPIO 12&#xa;MISO (SO) → GPIO 13&#xa;MOSI (SI) → GPIO 11&#xa;CSn       → GPIO 10  (manual CS)&#xa;GDO0      → GPIO 9   (EOP IRQ)&#xa;VDD → 3V3 · GND → GND&#xa;SPI host  = SPI2_HOST @ 5 MHz, mode 0" style="text;html=1;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=12;spacing=10;" parent="wire" vertex="1">
+                    <mxGeometry x="16" y="36" width="288" height="180" as="geometry"/>
+                </mxCell>
+                <mxCell id="phy" value="UTLP PHY hooks (utlp_phy.h, implemented here)" style="swimlane;rounded=1;whiteSpace=wrap;html=1;fillColor=#eef6ff;strokeColor=#6c8ebf;startSize=28;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="400" y="70" width="500" height="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="phy1" value="int utlp_phy_send(buf, len)&#xa;→ SIDLE · SFTX · write len+payload · STX · wait auto-RX&#xa;returns 0 ok / −1 bad len / −2 TX stalled" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;align=left;spacingLeft=8;" parent="phy" vertex="1">
+                    <mxGeometry x="16" y="40" width="468" height="56" as="geometry"/>
+                </mxCell>
+                <mxCell id="phy2" value="void utlp_phy_set_channel(ch)&#xa;→ cc1101_write_reg(CHANNR, ch)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;align=left;spacingLeft=8;" parent="phy" vertex="1">
+                    <mxGeometry x="16" y="106" width="468" height="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="phy3" value="uint32_t utlp_phy_timestamp()&#xa;→ esp_timer_get_time() µs (wraps ~71 min)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;align=left;spacingLeft=8;" parent="phy" vertex="1">
+                    <mxGeometry x="16" y="162" width="468" height="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="api" value="Public API (cc1101.h)" style="swimlane;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff6ee;strokeColor=#d79b00;startSize=28;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="940" y="70" width="420" height="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="api_rows" value="cc1101_init(rx_cb) → esp_err_t&#xa;   SPI up · reset · write s_cfg[] · read&#xa;   PARTNUM/VERSION · GDO0 ISR · rx_task · RX&#xa;cc1101_present() → bool&#xa;cc1101_write_reg / read_reg / strobe&#xa;   (diagnostics; status regs use burst bit)&#xa;typedef cc1101_rx_cb_t(data,len,rssi,lqi)" style="text;html=1;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=11;spacing=8;" parent="api" vertex="1">
+                    <mxGeometry x="12" y="36" width="396" height="186" as="geometry"/>
+                </mxCell>
+                <mxCell id="txp" value="TX path (utlp_phy_send)" style="swimlane;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff6ee;strokeColor=#d79b00;startSize=28;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="340" width="320" height="360" as="geometry"/>
+                </mxCell>
+                <mxCell id="tx1" value="strobe SIDLE" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;" parent="txp" vertex="1">
+                    <mxGeometry x="60" y="40" width="200" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="tx2" value="strobe SFTX (flush TX FIFO)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;" parent="txp" vertex="1">
+                    <mxGeometry x="60" y="86" width="200" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="tx3" value="write length byte" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" parent="txp" vertex="1">
+                    <mxGeometry x="60" y="132" width="200" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="tx4" value="write burst payload" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" parent="txp" vertex="1">
+                    <mxGeometry x="60" y="178" width="200" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="tx5" value="strobe STX (transmit)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;" parent="txp" vertex="1">
+                    <mxGeometry x="60" y="224" width="200" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="tx6" value="poll MARCSTATE until RX&#xa;(MCSM1 auto-returns to RX)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" parent="txp" vertex="1">
+                    <mxGeometry x="60" y="270" width="200" height="44" as="geometry"/>
+                </mxCell>
+                <mxCell id="txflow1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" parent="txp" source="tx1" target="tx2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="txflow2" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" parent="txp" source="tx2" target="tx3" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="txflow3" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" parent="txp" source="tx3" target="tx4" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="txflow4" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" parent="txp" source="tx4" target="tx5" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="txflow5" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" parent="txp" source="tx5" target="tx6" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rxp" value="RX path (GDO0 ISR → rx_task)" style="swimlane;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff6ee;strokeColor=#d79b00;startSize=28;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="400" y="340" width="340" height="450" as="geometry"/>
+                </mxCell>
+                <mxCell id="rx1" value="GDO0 falling edge (end-of-packet)&#xa;IRAM ISR → xSemaphoreGiveFromISR" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" parent="rxp" vertex="1">
+                    <mxGeometry x="40" y="40" width="260" height="44" as="geometry"/>
+                </mxCell>
+                <mxCell id="rx2" value="rx_task takes semaphore" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;" parent="rxp" vertex="1">
+                    <mxGeometry x="40" y="100" width="260" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="rx3" value="RXBYTES &amp; overflow? → enter_rx" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" parent="rxp" vertex="1">
+                    <mxGeometry x="40" y="146" width="260" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="rx4" value="read length byte (variable len)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" parent="rxp" vertex="1">
+                    <mxGeometry x="40" y="192" width="260" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="rx5" value="burst read payload[len]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" parent="rxp" vertex="1">
+                    <mxGeometry x="40" y="238" width="260" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="rx6" value="read 2 status bytes (RSSI, LQI|CRC)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" parent="rxp" vertex="1">
+                    <mxGeometry x="40" y="284" width="260" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="rx7" value="CRC ok? rssi = raw/2 − 74" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" parent="rxp" vertex="1">
+                    <mxGeometry x="40" y="330" width="260" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="rx8" value="s_rx_cb(buf,len,rssi,lqi)&#xa;→ on_radio_rx → utlp_router_on_rx" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" parent="rxp" vertex="1">
+                    <mxGeometry x="40" y="376" width="260" height="44" as="geometry"/>
+                </mxCell>
+                <mxCell id="rxf1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" parent="rxp" source="rx1" target="rx2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rxf2" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" parent="rxp" source="rx2" target="rx3" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rxf3" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" parent="rxp" source="rx3" target="rx4" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rxf4" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" parent="rxp" source="rx4" target="rx5" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rxf5" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" parent="rxp" source="rx5" target="rx6" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rxf6" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" parent="rxp" source="rx6" target="rx7" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rxf7" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" parent="rxp" source="rx7" target="rx8" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="regs" value="Key registers / strobes" style="swimlane;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff6ee;strokeColor=#d79b00;startSize=28;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="780" y="340" width="580" height="450" as="geometry"/>
+                </mxCell>
+                <mxCell id="regs_rows" value="IOCFG0   = 0x06   GDO0 asserts sync, deasserts EOP&#xa;PKTCTRL0 = 0x05   variable length + CRC&#xa;PKTCTRL1 = 0x04   APPEND_STATUS, no hw addr check&#xa;PKTLEN   = 61     (CC1101_MAX_PACKET)&#xa;SYNC1/0  = 0xD3 / 0x91  (must match tube)&#xa;FREQ2..0 = 0x21 65 6A    (~868 MHz)&#xa;MDMCFG4..0 + DEVIATN     (~40 kBaud 2-FSK)&#xa;MCSM1    = 0x0F   ROUTER role: RX after RX and TX&#xa;MCSM0    = 0x18   auto-cal IDLE→RX/TX&#xa;&#xa;Strobes: SRES SFSTXON SXOFF SCAL SRX STX&#xa;         SIDLE SFRX SFTX SNOP&#xa;Status (burst bit): PARTNUM VERSION RSSI&#xa;         MARCSTATE TXBYTES RXBYTES&#xa;FIFO = 0x3F · WRITE_BURST 0x40 · READ_BURST 0xC0" style="text;html=1;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=12;spacing=8;" parent="regs" vertex="1">
+                    <mxGeometry x="14" y="36" width="552" height="400" as="geometry"/>
+                </mxCell>
+                <mxCell id="ccnote" value="Only the role-specific MCSM1 differs from the slave: the router idles in RX and auto-returns to RX after a TX; the slave drops to IDLE." style="text;html=1;align=left;verticalAlign=top;fillColor=#fff2cc;strokeColor=#d6b656;rounded=1;spacing=8;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="720" width="320" height="70" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="page-pairing" name="5 · Pairing Sequence">
+        <mxGraphModel dx="1626" dy="797" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1050" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="p_title" value="Pairing Sequences — manual, bulk (pair-all), auto-pair" style="text;html=1;fontSize=16;fontStyle=1;align=left;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="20" width="900" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="ll_app" value="Mobile App" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="120" y="70" width="160" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="ll_rtr" value="ESP32 Router" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="560" y="70" width="160" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="ll_tube" value="STM32 Tube" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="1040" y="70" width="160" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="lf_app" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#82b366;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="200" y="110" as="sourcePoint"/>
+                        <mxPoint x="200" y="980" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="lf_rtr" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#6c8ebf;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="640" y="110" as="sourcePoint"/>
+                        <mxPoint x="640" y="980" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="lf_tube" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#d79b00;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1120" y="110" as="sourcePoint"/>
+                        <mxPoint x="1120" y="980" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="phase1" value="A · Manual per-device" style="text;html=1;fontStyle=1;align=left;fontColor=#1a73e8;" parent="1" vertex="1">
+                    <mxGeometry x="120" y="130" width="300" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="m1" value="CMD ARM_PAIR (0x01)" style="html=1;endArrow=block;startFill=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="200" y="170" as="sourcePoint"/>
+                        <mxPoint x="640" y="170" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m1n" value="state=PAIRING · hop→ch0" style="text;html=1;fontSize=10;fontColor=#6c8ebf;align=left;" parent="1" vertex="1">
+                    <mxGeometry x="650" y="172" width="220" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="m2" value="ADV (0x80, static_id)  [user presses tube button]" style="html=1;endArrow=block;startFill=1;strokeColor=#d79b00;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1120" y="220" as="sourcePoint"/>
+                        <mxPoint x="640" y="220" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m2n" value="register row · short_addr=0xFF (discovered)" style="text;html=1;fontSize=10;fontColor=#6c8ebf;align=left;" parent="1" vertex="1">
+                    <mxGeometry x="300" y="232" width="320" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="m3" value="EVT DEVICE_JOINED (0x81)" style="html=1;endArrow=block;startFill=1;strokeColor=#6c8ebf;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="640" y="280" as="sourcePoint"/>
+                        <mxPoint x="200" y="280" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m4" value="CMD PAIR_OK (0x03, static_id)" style="html=1;endArrow=block;startFill=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="200" y="330" as="sourcePoint"/>
+                        <mxPoint x="640" y="330" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m4n" value="alloc short_addr · build utlp_assign_t" style="text;html=1;fontSize=10;fontColor=#6c8ebf;align=left;" parent="1" vertex="1">
+                    <mxGeometry x="650" y="332" width="260" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="m5" value="ASSIGN (0x03, broadcast: id+addr+groups+net_seed)" style="html=1;endArrow=block;startFill=1;strokeColor=#6c8ebf;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="640" y="380" as="sourcePoint"/>
+                        <mxPoint x="1120" y="380" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m6" value="ASSIGN_ACK (0x82)" style="html=1;endArrow=block;startFill=1;strokeColor=#d79b00;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1120" y="430" as="sourcePoint"/>
+                        <mxPoint x="640" y="430" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m6n" value="online=true · router_store_save → NVS · tube locks to next beacon" style="text;html=1;fontSize=10;fontColor=#6c8ebf;align=left;" parent="1" vertex="1">
+                    <mxGeometry x="300" y="442" width="500" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="phase2" value="B · Bulk (lock / pair-all)" style="text;html=1;fontStyle=1;align=left;fontColor=#1a73e8;" parent="1" vertex="1">
+                    <mxGeometry x="120" y="500" width="300" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="k1" value="CMD ARM_PAIR → all tubes ADV → CMD PAIR_ALL (0x09)" style="html=1;endArrow=block;startFill=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="200" y="545" as="sourcePoint"/>
+                        <mxPoint x="640" y="545" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="k2" value="ASSIGN ×N (one frame per discovered tube)" style="html=1;endArrow=block;startFill=1;strokeColor=#6c8ebf;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="640" y="590" as="sourcePoint"/>
+                        <mxPoint x="1120" y="590" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="k2n" value="utlp_router_pair_all() returns count newly assigned" style="text;html=1;fontSize=10;fontColor=#6c8ebf;align=left;" parent="1" vertex="1">
+                    <mxGeometry x="650" y="592" width="320" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="phase3" value="C · Auto-pair (open enrolment window)" style="text;html=1;fontStyle=1;align=left;fontColor=#1a73e8;" parent="1" vertex="1">
+                    <mxGeometry x="120" y="650" width="400" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="x1" value="CMD AUTO_PAIR 1 (0x0A)" style="html=1;endArrow=block;startFill=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="200" y="695" as="sourcePoint"/>
+                        <mxPoint x="640" y="695" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="x2" value="ADV (0x80)" style="html=1;endArrow=block;startFill=1;strokeColor=#d79b00;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1120" y="740" as="sourcePoint"/>
+                        <mxPoint x="640" y="740" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="x2n" value="assign on sight (no confirmation) · persist from RX path" style="text;html=1;fontSize=10;fontColor=#6c8ebf;align=left;" parent="1" vertex="1">
+                    <mxGeometry x="300" y="752" width="340" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="x3" value="ASSIGN (0x03)" style="html=1;endArrow=block;startFill=1;strokeColor=#6c8ebf;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="640" y="790" as="sourcePoint"/>
+                        <mxPoint x="1120" y="790" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="x4" value="EVT DEVICE_JOINED (0x81)" style="html=1;endArrow=block;startFill=1;strokeColor=#6c8ebf;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="640" y="835" as="sourcePoint"/>
+                        <mxPoint x="200" y="835" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="x5" value="CMD AUTO_PAIR 0 / DISARM_PAIR → closes window" style="html=1;endArrow=block;startFill=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="200" y="885" as="sourcePoint"/>
+                        <mxPoint x="640" y="885" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pnote" value="Discovered = heard but short_addr still 0xFF. After ASSIGN the tube self-selects on the echoed static_id (it has no short address yet), disciplines its clock to the next beacon, and joins the TDMA superframe. Restored-from-NVS devices skip ASSIGN and come back offline until they answer a poll." style="text;html=1;align=left;verticalAlign=top;fillColor=#fff2cc;strokeColor=#d6b656;rounded=1;spacing=8;" parent="1" vertex="1">
+                    <mxGeometry x="120" y="910" width="1080" height="60" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="page-types" name="6 · Data Types &amp; Structures">
+        <mxGraphModel dx="1326" dy="797" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="1250" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="t_title" value="Data Types &amp; Structures (utlp_protocol.h / utlp_router.h) — all multi-byte fields little-endian" style="text;html=1;fontSize=16;fontStyle=1;align=left;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="20" width="1200" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="fl_title" value="On-wire frame  (UTLP_HDR_LEN = 5, payload ≤ 58 → UTLP_MAX_FRAME = 63)" style="text;html=1;fontStyle=1;align=left;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="60" width="900" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="f_fctrl" value="fctrl&#xa;u8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="90" width="90" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="f_dest" value="dest&#xa;u8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" parent="1" vertex="1">
+                    <mxGeometry x="130" y="90" width="90" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="f_src" value="src&#xa;u8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" parent="1" vertex="1">
+                    <mxGeometry x="220" y="90" width="90" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="f_seq" value="seq&#xa;u8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" parent="1" vertex="1">
+                    <mxGeometry x="310" y="90" width="90" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="f_op" value="opcode&#xa;u8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" parent="1" vertex="1">
+                    <mxGeometry x="400" y="90" width="90" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="f_pl" value="payload[0..57]  (≤ UTLP_MAX_PAYLOAD = 58)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eef6ff;strokeColor=#6c8ebf;" parent="1" vertex="1">
+                    <mxGeometry x="490" y="90" width="450" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="hdr_brace" value="◄──────────────  utlp_hdr_t (5 B)  ──────────────►" style="text;html=1;fontSize=10;align=center;fontColor=#6c8ebf;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="142" width="450" height="18" as="geometry"/>
+                </mxCell>
+                <mxCell id="fc_title" value="utlp_fctrl_t  (union: u8 raw / bitfield)" style="text;html=1;fontStyle=1;align=left;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="180" width="500" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="fc7" value="flags&#xa;[7:6]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontSize=11;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="205" width="90" height="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="fc5" value="version&#xa;[5:4]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" parent="1" vertex="1">
+                    <mxGeometry x="130" y="205" width="90" height="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="fc3" value="direction&#xa;[3] 0=dl 1=ul" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" parent="1" vertex="1">
+                    <mxGeometry x="220" y="205" width="110" height="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="fc2" value="ack_req&#xa;[2]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" parent="1" vertex="1">
+                    <mxGeometry x="330" y="205" width="90" height="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="fc0" value="addr_mode&#xa;[1:0]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" parent="1" vertex="1">
+                    <mxGeometry x="420" y="205" width="100" height="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="am_note" value="addr_mode = UNICAST(0) · GROUPCAST(1) · BROADCAST(2) · RESERVED(3)" style="text;html=1;fontSize=10;align=left;fontColor=#555555;" parent="1" vertex="1">
+                    <mxGeometry x="540" y="216" width="480" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="enum_op" value="enum utlp_opcode_t  (uplink bit7 set → UTLP_OP_IS_UPLINK)" style="swimlane;rounded=1;whiteSpace=wrap;html=1;fillColor=#f7faff;strokeColor=#6c8ebf;startSize=26;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="1000" y="60" width="640" height="300" as="geometry"/>
+                </mxCell>
+                <mxCell id="enum_op_dl" value="DOWNLINK 0x00..0x7F&#xa;0x01 BEACON   0x02 PAIR_REQ  0x03 ASSIGN&#xa;0x04 UNPAIR   0x05 STATUS_REQ 0x06 POLL&#xa;0x10 CMD      0x11 EFFECT     0x12 DMX&#xa;0x13 DATA" style="text;html=1;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=12;fillColor=#ffffff;strokeColor=#999999;rounded=1;spacing=8;" parent="enum_op" vertex="1">
+                    <mxGeometry x="16" y="36" width="608" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="enum_op_ul" value="UPLINK 0x80..0xFF&#xa;0x80 ADV        0x81 PAIR_ACK    0x82 ASSIGN_ACK&#xa;0x83 STATUS_RESP 0x84 ACK         0x85 NACK&#xa;0x86 ID_RESP" style="text;html=1;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=12;fillColor=#ffffff;strokeColor=#999999;rounded=1;spacing=8;" parent="enum_op" vertex="1">
+                    <mxGeometry x="16" y="166" width="608" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="s_hdr" value="&lt;b&gt;utlp_hdr_t&lt;/b&gt;  (packed)&#xa;fctrl  : utlp_fctrl_t&#xa;dest   : u8&#xa;src    : u8&#xa;seq    : u8&#xa;opcode : u8" style="text;html=1;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=12;fillColor=#eef6ff;strokeColor=#6c8ebf;rounded=1;spacing=8;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="300" width="280" height="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="s_frame" value="&lt;b&gt;utlp_frame_t&lt;/b&gt;  (packed)&#xa;hdr     : utlp_hdr_t&#xa;payload : u8[UTLP_MAX_PAYLOAD]" style="text;html=1;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=12;fillColor=#eef6ff;strokeColor=#6c8ebf;rounded=1;spacing=8;" parent="1" vertex="1">
+                    <mxGeometry x="340" y="300" width="300" height="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="s_grp" value="&lt;b&gt;utlp_group_mask_t&lt;/b&gt;  (packed)&#xa;bits : u8[UTLP_GROUP_BYTES=32]&#xa;&#xa;256-bit bitmap; group g →&#xa;byte g/8, bit g%8&#xa;IN_GROUP / GROUP_SET / GROUP_CLR" style="text;html=1;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=12;fillColor=#f6f6f6;strokeColor=#999999;rounded=1;spacing=8;" parent="1" vertex="1">
+                    <mxGeometry x="660" y="300" width="300" height="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="s_uuid" value="&lt;b&gt;utlp_uuid_t&lt;/b&gt;  (packed)&#xa;static_id  : u32  (factory serial)&#xa;group_mask : utlp_group_mask_t" style="text;html=1;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=12;fillColor=#f6f6f6;strokeColor=#999999;rounded=1;spacing=8;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="480" width="300" height="110" as="geometry"/>
+                </mxCell>
+                <mxCell id="s_beacon" value="&lt;b&gt;utlp_beacon_t&lt;/b&gt;  0x01 (packed)&#xa;t_now      : u32  (router tick at TX)&#xa;sf_id      : u16&#xa;hop_index  : u16&#xa;slot_owner : u8   (0xFF = none)&#xa;flags      : u8" style="text;html=1;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=12;fillColor=#eef6ff;strokeColor=#6c8ebf;rounded=1;spacing=8;" parent="1" vertex="1">
+                    <mxGeometry x="360" y="480" width="300" height="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="s_assign" value="&lt;b&gt;utlp_assign_t&lt;/b&gt;  0x03 (packed)&#xa;static_id  : u32  (target, echoed)&#xa;short_addr : u8   (runtime address)&#xa;group_mask : utlp_group_mask_t&#xa;net_seed   : u32  (hop + effect PRNG)" style="text;html=1;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=12;fillColor=#eef6ff;strokeColor=#6c8ebf;rounded=1;spacing=8;" parent="1" vertex="1">
+                    <mxGeometry x="680" y="480" width="300" height="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="s_adv" value="&lt;b&gt;utlp_adv_t&lt;/b&gt;  0x80 (packed)&#xa;static_id   : u32&#xa;dev_type    : u8&#xa;fw_major    : u8&#xa;fw_minor    : u8&#xa;caps        : u8&#xa;pixel_count : u16" style="text;html=1;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=12;fillColor=#fff6ee;strokeColor=#d79b00;rounded=1;spacing=8;" parent="1" vertex="1">
+                    <mxGeometry x="1000" y="480" width="300" height="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="s_effect" value="&lt;b&gt;utlp_effect_t&lt;/b&gt;  0x11 (packed)&#xa;effect_id  : u8&#xa;speed      : u8&#xa;intensity  : u8&#xa;flags      : u8&#xa;t_future   : u32  (render tick)&#xa;phase_seed : u32  (cross-tube phase)&#xa;params     : u8[8]" style="text;html=1;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=12;fillColor=#eef6ff;strokeColor=#6c8ebf;rounded=1;spacing=8;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="660" width="300" height="170" as="geometry"/>
+                </mxCell>
+                <mxCell id="s_dmx" value="&lt;b&gt;utlp_dmx_t&lt;/b&gt;  0x12 (packed)&#xa;universe : u16&#xa;offset   : u16  (first channel)&#xa;len      : u8   (channels in data)&#xa;data     : u8[48]" style="text;html=1;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=12;fillColor=#eef6ff;strokeColor=#6c8ebf;rounded=1;spacing=8;" parent="1" vertex="1">
+                    <mxGeometry x="360" y="660" width="300" height="170" as="geometry"/>
+                </mxCell>
+                <mxCell id="s_status" value="&lt;b&gt;utlp_status_t&lt;/b&gt;  0x83 (packed)&#xa;rssi           : i8&#xa;lqi            : u8&#xa;temp_c         : u8&#xa;vbus_mv        : u16&#xa;uptime_s       : u32&#xa;fault_flags    : u16&#xa;clock_skew_ppm : i16" style="text;html=1;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=12;fillColor=#fff6ee;strokeColor=#d79b00;rounded=1;spacing=8;" parent="1" vertex="1">
+                    <mxGeometry x="680" y="660" width="300" height="170" as="geometry"/>
+                </mxCell>
+                <mxCell id="rs_title" value="Router-side runtime structures (utlp_router.h) — not on the wire" style="text;html=1;fontStyle=1;align=left;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="850" width="900" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="s_rec" value="&lt;b&gt;utlp_device_rec_t&lt;/b&gt;  (one registry row)&#xa;uuid           : utlp_uuid_t&#xa;short_addr     : u8&#xa;dev_type       : u8&#xa;last_rssi      : i8&#xa;last_lqi       : u8&#xa;last_seen_tick : u32&#xa;online         : bool&#xa;&#xa;DISCOVERED ⇔ short_addr == 0xFF" style="text;html=1;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=12;fillColor=#f0f5fb;strokeColor=#6c8ebf;rounded=1;spacing=8;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="880" width="320" height="220" as="geometry"/>
+                </mxCell>
+                <mxCell id="s_router" value="&lt;b&gt;utlp_router_t&lt;/b&gt;  (master context)&#xa;state       : utlp_router_state_t&#xa;tick        : u32   (master clock)&#xa;net_seed    : u32&#xa;sf_id       : u16   (superframe counter)&#xa;seq         : u8&#xa;poll_cursor : u8    (round-robin owner)&#xa;dev_count   : u8&#xa;auto_pair   : bool&#xa;devices     : utlp_device_rec_t[UTLP_MAX_DEVICES=64]" style="text;html=1;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=12;fillColor=#f0f5fb;strokeColor=#6c8ebf;rounded=1;spacing=8;" parent="1" vertex="1">
+                    <mxGeometry x="380" y="880" width="420" height="220" as="geometry"/>
+                </mxCell>
+                <mxCell id="s_state" value="&lt;b&gt;enum utlp_router_state_t&lt;/b&gt;&#xa;UTLP_ROUTER_IDLE&#xa;UTLP_ROUTER_PAIRING&#xa;UTLP_ROUTER_OPERATIONAL&#xa;&#xa;&lt;b&gt;Constants&lt;/b&gt;&#xa;ADDR_ROUTER 0x00 · ADDR_BROADCAST 0xFF&#xa;PAIR_CHANNEL 0 · MISS_LIMIT 8&#xa;MAX_GROUPS 255 · VERSION 0x01" style="text;html=1;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=12;fillColor=#f6f6f6;strokeColor=#999999;rounded=1;spacing=8;" parent="1" vertex="1">
+                    <mxGeometry x="820" y="880" width="380" height="220" as="geometry"/>
+                </mxCell>
+                <mxCell id="store_blob" value="&lt;b&gt;NVS blob (router_store)&lt;/b&gt;  namespace utlp_reg / key reg&#xa;[ver:u8][auto_pair:u8][count:u8]  +  count × [static_id:u32][short_addr:u8][dev_type:u8][group_mask:32]" style="text;html=1;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=12;fillColor=#f6effa;strokeColor=#9673a6;rounded=1;spacing=8;" parent="1" vertex="1">
+                    <mxGeometry x="1000" y="660" width="540" height="120" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
