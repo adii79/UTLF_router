@@ -1,0 +1,54 @@
+---
+# Ceedling project for host unit tests of the portable UTLP protocol core
+# and the BLE control-link codec (router_ctl, with the router mocked).
+# The hardware/SDK layers (cc1101, router_ble, main) are ESP-IDF/NimBLE
+# bound and are covered by on-target tests, not by this host harness.
+#
+# Run from the project root:
+#   ceedling --project=test/project.yml test:all
+:project:
+  :use_exceptions: FALSE
+  :use_test_preprocessor: FALSE
+  :use_mocks: TRUE
+  :use_auxiliary_dependencies: TRUE
+  :build_root: test/build
+  :test_file_prefix: test_
+  :which_ceedling: gem
+  :default_tasks:
+    - test:all
+
+:paths:
+  :test:
+    - test/
+  :source:
+    - components/utlp/src/**
+    - components/router_ctl/src/**
+  :include:
+    - components/utlp/include
+    - components/router_ctl/include
+  :support:
+    - test/support
+
+:defines:
+  :test:
+    - UTLP_UNIT_TEST
+
+:cmock:
+  :mock_prefix: mock_
+  :when_no_prototypes: :warn
+  :enforce_strict_ordering: FALSE
+  :plugins:
+    - :ignore
+    - :callback
+    - :array
+  :treat_as:
+    uint8:  HEX8
+    uint16: HEX16
+    uint32: UINT32
+    int8:   INT8
+
+:plugins:
+  :load_paths: []
+  :enabled:
+    - stdout_pretty_tests_report
+...

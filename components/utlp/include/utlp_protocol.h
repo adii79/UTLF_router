@@ -22,7 +22,8 @@
 
 #define UTLP_ADDR_ROUTER      0x00u   /* reserved: the master           */
 #define UTLP_ADDR_BROADCAST   0xFFu   /* reserved: everyone             */
-#define UTLP_MAX_GROUPS       16u     /* width of the group mask        */
+#define UTLP_GROUP_BYTES      32u     /* 256-bit membership bitmap       */
+#define UTLP_MAX_GROUPS       255u    /* group ids 0..254; 0xFF=bcast    */
 #define UTLP_PAIR_CHANNEL     0u      /* fixed well-known pair channel   */
 #define UTLP_MISS_LIMIT       8u      /* beacons missed -> lost sync     */
 
@@ -31,7 +32,7 @@
 /* ------------------------------------------------------------------ */
 typedef enum {
     UTLP_AM_UNICAST   = 0,  /* dest = short address           */
-    UTLP_AM_GROUPCAST = 1,  /* dest = group id (0..15)        */
+    UTLP_AM_GROUPCAST = 1,  /* dest = group id (0..254)       */
     UTLP_AM_BROADCAST = 2,  /* dest = 0xFF                    */
     UTLP_AM_RESERVED  = 3
 } utlp_addr_mode_t;
@@ -94,14 +95,28 @@ typedef struct __attribute__((packed)) {
 } utlp_frame_t;
 
 /* ------------------------------------------------------------------ */
-/* Identity: 48-bit UUID = 32-bit static + 16-bit dynamic             */
+/* Group membership: 256-bit bitmap, group g => byte g/8, bit g%8.    */
+/* byte 0 holds groups 0..7 (little-endian bit order within a byte),  */
+/* a superset of the former 16-bit layout.                            */
 /* ------------------------------------------------------------------ */
 typedef struct __attribute__((packed)) {
-    uint32_t static_id;    /* factory-burned serial             */
-    uint16_t group_mask;   /* bit g => member of group g        */
-} utlp_uuid_t;
+    uint8_t bits[UTLP_GROUP_BYTES];
+} utlp_group_mask_t;
 
-#define UTLP_IN_GROUP(mask, g)  (((mask) >> (g)) & 0x1u)
+#define UTLP_IN_GROUP(mask, g) \
+    (((mask).bits[((g) >> 3) & 0x1Fu] >> ((g) & 0x7u)) & 0x1u)
+#define UTLP_GROUP_SET(mask, g) \
+    ((mask).bits[((g) >> 3) & 0x1Fu] |= (uint8_t)(1u << ((g) & 0x7u)))
+#define UTLP_GROUP_CLR(mask, g) \
+    ((mask).bits[((g) >> 3) & 0x1Fu] &= (uint8_t)~(1u << ((g) & 0x7u)))
+
+/* ------------------------------------------------------------------ */
+/* Identity: 32-bit factory serial + group membership bitmap          */
+/* ------------------------------------------------------------------ */
+typedef struct __attribute__((packed)) {
+    uint32_t          static_id;    /* factory-burned serial         */
+    utlp_group_mask_t group_mask;   /* membership bitmap             */
+} utlp_uuid_t;
 
 /* ------------------------------------------------------------------ */
 /* Payload structs (all packed, little-endian)                        */
@@ -119,10 +134,10 @@ typedef struct __attribute__((packed)) {
 
 /* 0x03 ASSIGN */
 typedef struct __attribute__((packed)) {
-    uint32_t static_id;   /* target (echoed for confirmation)  */
-    uint8_t  short_addr;  /* assigned runtime address          */
-    uint16_t group_mask;  /* assigned groups                   */
-    uint32_t net_seed;    /* seeds hop sequence + effect PRNGs */
+    uint32_t          static_id;   /* target (echoed for confirmation)  */
+    uint8_t           short_addr;  /* assigned runtime address          */
+    utlp_group_mask_t group_mask;  /* assigned groups (256-bit bitmap)  */
+    uint32_t          net_seed;    /* seeds hop sequence + effect PRNGs */
 } utlp_assign_t;
 
 /* 0x01 BEACON */

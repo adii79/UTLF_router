@@ -9,6 +9,7 @@
 #define UTLP_ROUTER_H
 
 #include "utlp_protocol.h"
+#include "utlp_phy.h"
 
 #define UTLP_MAX_DEVICES   64u
 
@@ -55,6 +56,15 @@ void     utlp_router_exit_pair_mode(utlp_router_t *r);
 int      utlp_router_pair_device(utlp_router_t *r, uint32_t static_id);
 int      utlp_router_unpair(utlp_router_t *r, uint8_t short_addr);
 
+/* Re-insert a previously enrolled device into the registry WITHOUT
+ * transmitting an ASSIGN — used to repopulate the registry from NVS on
+ * boot (the tube keeps its own assignment and re-syncs off beacons). The
+ * record starts offline until it answers a poll. Returns 0 on success,
+ * -1 if the table is full or static_id/short_addr already present.      */
+int      utlp_router_restore_device(utlp_router_t *r, uint32_t static_id,
+                                    uint8_t short_addr, uint8_t dev_type,
+                                    const utlp_group_mask_t *group_mask);
+
 /* Bulk-enrol every discovered-but-unassigned tube in one sweep (the
  * "lock"/pair-all action). Returns the number newly assigned.        */
 int      utlp_router_pair_all(utlp_router_t *r);
@@ -72,7 +82,7 @@ const utlp_device_rec_t *utlp_router_find(const utlp_router_t *r,
 
 /* --- grouping / zone mapping ------------------------------------ */
 int      utlp_router_set_groups(utlp_router_t *r, uint8_t short_addr,
-                                uint16_t group_mask);
+                                const utlp_group_mask_t *group_mask);
 
 /* --- downlink TX (command management) --------------------------- */
 int      utlp_router_unicast(utlp_router_t *r, uint8_t addr, uint8_t op,
@@ -101,11 +111,7 @@ uint8_t  utlp_router_hop_channel(const utlp_router_t *r);
 void     utlp_router_on_rx(utlp_router_t *r, const utlp_frame_t *f,
                            uint8_t len, int8_t rssi, uint8_t lqi);
 
-/* ----------------------------------------------------------------- */
-/* Platform hooks — implement these against the CC1101 on the ESP32. */
-/* ----------------------------------------------------------------- */
-extern int      utlp_phy_send(const uint8_t *buf, uint8_t len);
-extern void     utlp_phy_set_channel(uint8_t ch);
-extern uint32_t utlp_phy_timestamp(void);
+/* Platform hooks (utlp_phy_*) are declared in utlp_phy.h, included
+ * above; implement them against the CC1101 on the ESP32. */
 
 #endif /* UTLP_ROUTER_H */

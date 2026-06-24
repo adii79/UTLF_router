@@ -6,16 +6,21 @@
  * weak event callbacks below (implemented by the BLE / app layer).
  */
 #include "utlp_router.h"
+#include "utlp_events.h"
 
 #include <string.h>
+#include <stddef.h>
 
 /* ------------------------------------------------------------------ */
 /* Weak event callbacks — overridden by the application (e.g. BLE).   */
-/* Default no-ops so the protocol core links standalone.              */
+/* Default no-ops so the protocol core links standalone. In the host  */
+/* unit-test build the mock provides these, so skip the weak defs.    */
 /* ------------------------------------------------------------------ */
+#ifndef UTLP_UNIT_TEST
 __attribute__((weak)) void utlp_evt_device_joined(const utlp_device_rec_t *d) { (void)d; }
 __attribute__((weak)) void utlp_evt_device_lost(const utlp_device_rec_t *d)   { (void)d; }
 __attribute__((weak)) void utlp_evt_status(uint8_t addr, const utlp_status_t *s) { (void)addr; (void)s; }
+#endif
 
 /* ------------------------------------------------------------------ */
 /* Internal helpers                                                   */
@@ -203,6 +208,36 @@ void utlp_router_set_auto_pair(utlp_router_t *r, bool enable)
     r->auto_pair = enable;
 }
 
+/* Repopulate a row from persisted state. No ASSIGN is sent: the tube
+ * already holds this assignment from before the reboot and re-locks off
+ * the next beacons. It comes back offline and flips online on its first
+ * poll/status reply (see the RX handler).                              */
+int utlp_router_restore_device(utlp_router_t *r, uint32_t static_id,
+                               uint8_t short_addr, uint8_t dev_type,
+                               const utlp_group_mask_t *group_mask)
+{
+    if (short_addr == UTLP_ADDR_ROUTER || short_addr == UTLP_ADDR_BROADCAST) {
+        return -1;
+    }
+    if (r->dev_count >= UTLP_MAX_DEVICES) {
+        return -1;
+    }
+    if (find_by_static(r, static_id) || find_mut(r, short_addr)) {
+        return -1; /* already present */
+    }
+    utlp_device_rec_t *d = &r->devices[r->dev_count++];
+    memset(d, 0, sizeof(*d));
+    d->uuid.static_id = static_id;
+    d->short_addr     = short_addr;
+    d->dev_type       = dev_type;
+    if (group_mask) {
+        d->uuid.group_mask = *group_mask;
+    }
+    d->online         = false;
+    d->last_seen_tick = r->tick;
+    return 0;
+}
+
 int utlp_router_unpair(utlp_router_t *r, uint8_t short_addr)
 {
     utlp_device_rec_t *d = find_mut(r, short_addr);
@@ -243,17 +278,17 @@ const utlp_device_rec_t *utlp_router_find(const utlp_router_t *r,
 /* Grouping                                                           */
 /* ------------------------------------------------------------------ */
 int utlp_router_set_groups(utlp_router_t *r, uint8_t short_addr,
-                           uint16_t group_mask)
+                           const utlp_group_mask_t *group_mask)
 {
     utlp_device_rec_t *d = find_mut(r, short_addr);
-    if (d == NULL) {
+    if (d == NULL || group_mask == NULL) {
         return -1;
     }
-    d->uuid.group_mask = group_mask;
+    d->uuid.group_mask = *group_mask;
     utlp_assign_t a = {
         .static_id  = d->uuid.static_id,
         .short_addr = d->short_addr,
-        .group_mask = group_mask,
+        .group_mask = *group_mask,
         .net_seed   = r->net_seed,
     };
     return tx_frame(r, UTLP_AM_UNICAST, short_addr, UTLP_OP_ASSIGN,

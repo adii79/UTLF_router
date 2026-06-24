@@ -1,0 +1,32 @@
+menu "Router button"
+
+    config ROUTER_BTN_GPIO
+        int "Button GPIO"
+        default 0
+        help
+            GPIO wired to the single multi-function push button. The default
+            (0) is the on-board BOOT button on most ESP32-S3 dev kits. For
+            deep-sleep wake this must be an RTC-capable pin.
+
+    config ROUTER_BTN_ACTIVE_LOW
+        bool "Button is active-low"
+        default y
+        help
+            y: the pin reads 0 while pressed (button to GND, internal pull-up).
+            n: the pin reads 1 while pressed (button to VCC, internal pull-down).
+
+    config ROUTER_BTN_DEBOUNCE_MS
+        int "Debounce / minimum press (ms)"
+        default 50
+        help
+            Presses shorter than this are ignored as bounce/noise.
+
+    config ROUTER_BTN_LONG_MS
+        int "Long-hold threshold for factory reset (ms)"
+        default 5000
+        help
+            Hold at least this long to trigger the factory-reset gesture. A
+            shorter press (release before this) is treated as the power
+            on/off gesture.
+
+endmenu

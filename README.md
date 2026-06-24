@@ -34,6 +34,19 @@ idf.py -p /dev/cu.usbmodemXXXX flash monitor
 Config lives in `sdkconfig.defaults` (NimBLE peripheral, 4 MB flash large
 single-app partition, 1 ms FreeRTOS tick). Delete `sdkconfig` to regenerate.
 
+## Tests
+
+Host unit tests (Ceedling + Unity + CMock) cover the portable protocol core in
+[components/utlp/](components/utlp/) — no hardware required:
+
+```bash
+gem install ceedling -v 0.31.1   # one-time (Ruby 2.6 → pin 0.31.1)
+./test/run.sh                    # 32 tests
+```
+
+See [test/README.md](test/README.md) for what is and isn't covered (the
+CC1101 / NimBLE / app-glue layers are on-target tests, not host unit tests).
+
 ## CC1101 wiring (defaults — change in `menuconfig → CC1101 radio`)
 
 | CC1101 | ESP32-S3 GPIO |

@@ -18,43 +18,40 @@
 #include "freertos/semphr.h"
 #include "esp_log.h"
 #include "esp_mac.h"
+#include "esp_sleep.h"
+#include "esp_system.h"
 
 #include "utlp_router.h"
+#include "utlp_events.h"
 #include "cc1101.h"
 #include "router_ble.h"
+#include "router_ctl.h"
+#include "router_store.h"
+#include "router_btn.h"
 
 static const char *TAG = "utlp_app";
 
 #define SUPERFRAME_MS   25     /* 40 fps; sets max poll cadence */
 
-static utlp_router_t    s_router;
+/* Firmware version surfaced in the INFO characteristic. */
+#define ROUTER_FW_MAJOR 1
+#define ROUTER_FW_MINOR 0
+
+static utlp_router_t     s_router;
 static SemaphoreHandle_t s_lock;
+
+/* Stable identity, captured once in app_main and served over INFO. */
+static uint8_t  s_mac[6];
+static uint32_t s_router_id;    /* == net_seed; unique per board */
+static char     s_name[24];
 
 #define LOCK()   xSemaphoreTakeRecursive(s_lock, portMAX_DELAY)
 #define UNLOCK() xSemaphoreGiveRecursive(s_lock)
 
-/* ---- BLE control opcodes (app <-> mobile) ----------------------- */
-enum {
-    CTL_ARM_PAIR    = 0x01,
-    CTL_DISARM_PAIR = 0x02,
-    CTL_PAIR_OK     = 0x03,  /* + u32 static_id                    */
-    CTL_UNPAIR      = 0x04,  /* + u8 addr                          */
-    CTL_SET_GROUPS  = 0x05,  /* + u8 addr, u16 mask                */
-    CTL_EFFECT      = 0x06,  /* + u8 mode, u8 target, utlp_effect_t */
-    CTL_DMX         = 0x07,  /* + u16 universe, u8 len, data[]     */
-    CTL_STATUS_REQ  = 0x08,  /* + u8 addr                          */
-    CTL_PAIR_ALL    = 0x09,  /* enrol all discovered tubes at once */
-    CTL_AUTO_PAIR   = 0x0A,  /* + u8 enable (assign on sight)      */
-};
-enum {
-    EVT_JOINED = 0x81,  /* u32 static_id, u8 addr, i8 rssi        */
-    EVT_LOST   = 0x82,  /* u8 addr                                 */
-    EVT_STATUS = 0x83,  /* u8 addr, utlp_status_t                  */
-};
-
-/* ------------------------------------------------------------------ */
+/* The BLE control opcodes and CMD/EVT/DEV byte layouts live in router_ctl.h;
+ * this file only owns the BLE transport wiring and the router lock. */
 /* CC1101 RX -> protocol core                                         */
-/* ------------------------------------------------------------------ */
+
 static void on_radio_rx(const uint8_t *data, uint8_t len,
                         int8_t rssi, uint8_t lqi)
 {
@@ -73,30 +70,28 @@ static void on_radio_rx(const uint8_t *data, uint8_t len,
 /* ------------------------------------------------------------------ */
 void utlp_evt_device_joined(const utlp_device_rec_t *d)
 {
-    uint8_t msg[7];
-    msg[0] = EVT_JOINED;
-    memcpy(&msg[1], &d->uuid.static_id, 4);
-    msg[5] = d->short_addr;
-    msg[6] = (uint8_t)d->last_rssi;
-    router_ble_notify(msg, sizeof(msg));
+    uint8_t msg[ROUTER_CTL_EVT_JOINED_LEN];
+    router_ble_notify(msg, router_ctl_enc_joined(d, msg));
     ESP_LOGI(TAG, "joined sid=%08x addr=%u rssi=%d",
              (unsigned)d->uuid.static_id, d->short_addr, d->last_rssi);
+    /* Auto-pair enrols devices from the RX path (no CMD), so persist here.
+     * App-driven pairing already re-saves via on_ble_cmd's dirty flag. */
+    if (s_router.auto_pair && !UTLP_REC_DISCOVERED(d)) {
+        router_store_save(&s_router);
+    }
 }
 
 void utlp_evt_device_lost(const utlp_device_rec_t *d)
 {
-    uint8_t msg[2] = {EVT_LOST, d->short_addr};
-    router_ble_notify(msg, sizeof(msg));
+    uint8_t msg[ROUTER_CTL_EVT_LOST_LEN];
+    router_ble_notify(msg, router_ctl_enc_lost(d->short_addr, msg));
     ESP_LOGW(TAG, "lost addr=%u", d->short_addr);
 }
 
 void utlp_evt_status(uint8_t addr, const utlp_status_t *s)
 {
-    uint8_t msg[2 + sizeof(utlp_status_t)];
-    msg[0] = EVT_STATUS;
-    msg[1] = addr;
-    memcpy(&msg[2], s, sizeof(*s));
-    router_ble_notify(msg, sizeof(msg));
+    uint8_t msg[ROUTER_CTL_EVT_STATUS_LEN];
+    router_ble_notify(msg, router_ctl_enc_status(addr, s, msg));
 }
 
 /* ------------------------------------------------------------------ */
@@ -104,84 +99,59 @@ void utlp_evt_status(uint8_t addr, const utlp_status_t *s)
 /* ------------------------------------------------------------------ */
 static void on_ble_cmd(const uint8_t *p, uint16_t len)
 {
-    if (len < 1) {
-        return;
-    }
-    uint8_t op = p[0];
-    const uint8_t *a = p + 1;
-    uint16_t n = len - 1;
-
     LOCK();
-    switch (op) {
-    case CTL_ARM_PAIR:
-        utlp_router_enter_pair_mode(&s_router);
-        ESP_LOGI(TAG, "pair mode armed");
-        break;
-    case CTL_DISARM_PAIR:
-        utlp_router_exit_pair_mode(&s_router);
-        break;
-    case CTL_PAIR_OK:
-        if (n >= 4) {
-            uint32_t sid;
-            memcpy(&sid, a, 4);
-            utlp_router_pair_device(&s_router, sid);
-        }
-        break;
-    case CTL_UNPAIR:
-        if (n >= 1) {
-            utlp_router_unpair(&s_router, a[0]);
-        }
-        break;
-    case CTL_SET_GROUPS:
-        if (n >= 3) {
-            uint16_t mask;
-            memcpy(&mask, a + 1, 2);
-            utlp_router_set_groups(&s_router, a[0], mask);
-        }
-        break;
-    case CTL_EFFECT:
-        if (n >= 2 + sizeof(utlp_effect_t)) {
-            utlp_addr_mode_t mode = (utlp_addr_mode_t)a[0];
-            uint8_t target = a[1];
-            utlp_effect_t fx;
-            memcpy(&fx, a + 2, sizeof(fx));
-            /* render ~2 superframes out so every tube has the frame */
-            utlp_router_schedule_effect(&s_router, target, mode, &fx,
-                                        2 * SUPERFRAME_MS * 1000);
-        }
-        break;
-    case CTL_DMX:
-        if (n >= 3) {
-            uint16_t universe;
-            memcpy(&universe, a, 2);
-            uint8_t dlen = a[2];
-            if (n >= 3u + dlen) {
-                utlp_router_send_dmx(&s_router, universe, a + 3, dlen);
-            }
-        }
-        break;
-    case CTL_STATUS_REQ:
-        if (n >= 1) {
-            utlp_router_unicast(&s_router, a[0], UTLP_OP_STATUS_REQ,
-                                NULL, 0, true);
-        }
-        break;
-    case CTL_PAIR_ALL: {
-        int paired = utlp_router_pair_all(&s_router);
-        ESP_LOGI(TAG, "pair-all enrolled %d tube(s)", paired);
-        break;
-    }
-    case CTL_AUTO_PAIR:
-        if (n >= 1) {
-            utlp_router_set_auto_pair(&s_router, a[0] != 0);
-            ESP_LOGI(TAG, "auto-pair %s", a[0] ? "on" : "off");
-        }
-        break;
-    default:
-        ESP_LOGW(TAG, "unknown ctl op 0x%02x", op);
-        break;
+    if (router_ctl_on_cmd(&s_router, p, len)) {
+        router_store_save(&s_router);   /* pairing/grouping changed */
     }
     UNLOCK();
+}
+
+/* ------------------------------------------------------------------ */
+/* BLE INFO read -> stable router identity                            */
+/* Layout (LE): mac[6] router_id:u32 fw_major:u8 fw_minor:u8          */
+/*              name_len:u8 name[name_len]                            */
+/* ------------------------------------------------------------------ */
+static uint16_t on_ble_info(uint8_t *out, uint16_t max)
+{
+    uint8_t nlen = (uint8_t)strlen(s_name);
+    uint16_t need = 6 + 4 + 1 + 1 + 1 + nlen;
+    if (max < need) {
+        return 0;
+    }
+    uint16_t pos = 0;
+    memcpy(&out[pos], s_mac, 6);              pos += 6;
+    memcpy(&out[pos], &s_router_id, 4);       pos += 4;
+    out[pos++] = ROUTER_FW_MAJOR;
+    out[pos++] = ROUTER_FW_MINOR;
+    out[pos++] = nlen;
+    memcpy(&out[pos], s_name, nlen);          pos += nlen;
+    return pos;
+}
+
+/* ------------------------------------------------------------------ */
+/* Button gestures (single GPIO, see router_btn)                      */
+/* ------------------------------------------------------------------ */
+/* Short hold -> power off: deep-sleep and arm the same button as the  */
+/* wake source. Fired on release, so the pin is idle before we sleep.  */
+static void on_btn_short(void)
+{
+    ESP_LOGI(TAG, "power: entering deep sleep (press button to wake)");
+    uint64_t mask = 1ULL << CONFIG_ROUTER_BTN_GPIO;
+#if CONFIG_ROUTER_BTN_ACTIVE_LOW
+    esp_sleep_enable_ext1_wakeup(mask, ESP_EXT1_WAKEUP_ANY_LOW);
+#else
+    esp_sleep_enable_ext1_wakeup(mask, ESP_EXT1_WAKEUP_ANY_HIGH);
+#endif
+    esp_deep_sleep_start();
+}
+
+/* Long hold -> factory reset: wipe persisted pairings and reboot so the */
+/* registry comes back empty (the default, un-paired state).             */
+static void on_btn_long(void)
+{
+    ESP_LOGW(TAG, "factory reset: erasing pairings and rebooting");
+    router_store_erase();
+    esp_restart();
 }
 
 /* ------------------------------------------------------------------ */
@@ -190,24 +160,9 @@ static void on_ble_cmd(const uint8_t *p, uint16_t len)
 static uint16_t on_ble_devsnap(uint8_t *out, uint16_t max)
 {
     LOCK();
-    uint16_t pos = 0;
-    uint8_t count = utlp_router_device_count(&s_router);
-    if (max < 1) { UNLOCK(); return 0; }
-    out[pos++] = count;
-    for (uint8_t i = 0; i < count; i++) {
-        const utlp_device_rec_t *d = utlp_router_get_device(&s_router, i);
-        if (!d || pos + 10 > max) {
-            break;
-        }
-        memcpy(&out[pos], &d->uuid.static_id, 4); pos += 4;
-        out[pos++] = d->short_addr;
-        memcpy(&out[pos], &d->uuid.group_mask, 2); pos += 2;
-        out[pos++] = d->dev_type;
-        out[pos++] = (uint8_t)d->last_rssi;
-        out[pos++] = d->online ? 1 : 0;
-    }
+    uint16_t n = router_ctl_devsnap(&s_router, out, max);
     UNLOCK();
-    return pos;
+    return n;
 }
 
 /* ------------------------------------------------------------------ */
@@ -233,24 +188,33 @@ void app_main(void)
 {
     s_lock = xSemaphoreCreateRecursiveMutex();
 
-    /* Derive a net seed from the factory MAC so each router is unique. */
-    uint8_t mac[6] = {0};
-    esp_read_mac(mac, ESP_MAC_BT);
-    uint32_t net_seed = ((uint32_t)mac[2] << 24) | ((uint32_t)mac[3] << 16) |
-                        ((uint32_t)mac[4] << 8) | mac[5];
+    /* The factory BT MAC is the router's unique hardcoded id; derive the
+     * net seed (and the app-facing router_id) from it so each board is
+     * distinct on both the radio and the BLE control link. */
+    esp_read_mac(s_mac, ESP_MAC_BT);
+    s_router_id = ((uint32_t)s_mac[2] << 24) | ((uint32_t)s_mac[3] << 16) |
+                  ((uint32_t)s_mac[4] << 8) | s_mac[5];
 
-    utlp_router_init(&s_router, net_seed);
+    utlp_router_init(&s_router, s_router_id);
 
     ESP_ERROR_CHECK(cc1101_init(on_radio_rx));
     if (!cc1101_present()) {
         ESP_LOGW(TAG, "CC1101 not detected — check wiring/SPI pins");
     }
 
-    char name[24];
-    snprintf(name, sizeof(name), "utlp-router-%02X%02X", mac[4], mac[5]);
-    ESP_ERROR_CHECK(router_ble_init(name, on_ble_cmd, on_ble_devsnap));
+    snprintf(s_name, sizeof(s_name), "utlp-router-%02X%02X", s_mac[4], s_mac[5]);
+    /* router_ble_init brings up NVS; restore persisted pairings after it. */
+    ESP_ERROR_CHECK(router_ble_init(s_name, on_ble_cmd, on_ble_devsnap,
+                                    on_ble_info));
+
+    LOCK();
+    router_store_load(&s_router);
+    UNLOCK();
+
+    ESP_ERROR_CHECK(router_btn_init(on_btn_short, on_btn_long));
 
     xTaskCreate(router_task, "utlp_sf", 4096, NULL, 10, NULL);
 
-    ESP_LOGI(TAG, "router up: %s  seed=%08x", name, (unsigned)net_seed);
+    ESP_LOGI(TAG, "router up: %s  id=%08x  fw=%d.%d", s_name,
+             (unsigned)s_router_id, ROUTER_FW_MAJOR, ROUTER_FW_MINOR);
 }

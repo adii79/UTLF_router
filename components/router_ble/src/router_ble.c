@@ -22,13 +22,15 @@ static const char *TAG = "router_ble";
     0x##last, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, \
     0x00, 0x40, 0x00, 0x10, 0xD4, 0xC3, 0xB2, 0xA1
 
-static const ble_uuid128_t k_svc_uuid = BLE_UUID128_INIT(UTLP_UUID_TAIL(01));
-static const ble_uuid128_t k_cmd_uuid = BLE_UUID128_INIT(UTLP_UUID_TAIL(02));
-static const ble_uuid128_t k_evt_uuid = BLE_UUID128_INIT(UTLP_UUID_TAIL(03));
-static const ble_uuid128_t k_dev_uuid = BLE_UUID128_INIT(UTLP_UUID_TAIL(04));
+static const ble_uuid128_t k_svc_uuid  = BLE_UUID128_INIT(UTLP_UUID_TAIL(01));
+static const ble_uuid128_t k_cmd_uuid  = BLE_UUID128_INIT(UTLP_UUID_TAIL(02));
+static const ble_uuid128_t k_evt_uuid  = BLE_UUID128_INIT(UTLP_UUID_TAIL(03));
+static const ble_uuid128_t k_dev_uuid  = BLE_UUID128_INIT(UTLP_UUID_TAIL(04));
+static const ble_uuid128_t k_info_uuid = BLE_UUID128_INIT(UTLP_UUID_TAIL(05));
 
 static router_ble_cmd_cb_t     s_cmd_cb;
 static router_ble_devsnap_cb_t s_dev_cb;
+static router_ble_info_cb_t    s_info_cb;
 static char                    s_name[32];
 
 static uint8_t  s_own_addr_type;
@@ -67,6 +69,13 @@ static int gatt_access(uint16_t conn, uint16_t attr,
             int rc = os_mbuf_append(ctxt->om, buf, n);
             return rc == 0 ? 0 : BLE_ATT_ERR_INSUFFICIENT_RES;
         }
+    } else if (ble_uuid_cmp(ctxt->chr->uuid, &k_info_uuid.u) == 0) {
+        if (ctxt->op == BLE_GATT_ACCESS_OP_READ_CHR) {
+            uint8_t buf[64];
+            uint16_t n = s_info_cb ? s_info_cb(buf, sizeof(buf)) : 0;
+            int rc = os_mbuf_append(ctxt->om, buf, n);
+            return rc == 0 ? 0 : BLE_ATT_ERR_INSUFFICIENT_RES;
+        }
     }
     return BLE_ATT_ERR_UNLIKELY;
 }
@@ -85,6 +94,11 @@ static const struct ble_gatt_chr_def k_chrs[] = {
     },
     {
         .uuid      = &k_dev_uuid.u,
+        .access_cb = gatt_access,
+        .flags     = BLE_GATT_CHR_F_READ,
+    },
+    {
+        .uuid      = &k_info_uuid.u,
         .access_cb = gatt_access,
         .flags     = BLE_GATT_CHR_F_READ,
     },
@@ -182,10 +196,12 @@ static void host_task(void *param)
 
 esp_err_t router_ble_init(const char *name,
                           router_ble_cmd_cb_t cmd_cb,
-                          router_ble_devsnap_cb_t dev_cb)
+                          router_ble_devsnap_cb_t dev_cb,
+                          router_ble_info_cb_t info_cb)
 {
-    s_cmd_cb = cmd_cb;
-    s_dev_cb = dev_cb;
+    s_cmd_cb  = cmd_cb;
+    s_dev_cb  = dev_cb;
+    s_info_cb = info_cb;
     strncpy(s_name, name ? name : "utlp-router", sizeof(s_name) - 1);
 
     esp_err_t err = nvs_flash_init();

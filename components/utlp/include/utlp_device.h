@@ -13,6 +13,7 @@
 #define UTLP_DEVICE_H
 
 #include "utlp_protocol.h"
+#include "utlp_phy.h"
 
 typedef enum {
     UTLP_DEV_BOOT,
@@ -74,11 +75,8 @@ extern void utlp_apply_dmx(uint16_t universe, uint16_t offset,
 extern void utlp_apply_cmd(uint8_t cmd_id, const uint8_t *args, uint8_t len);
 extern void utlp_fill_status(utlp_status_t *s);
 
-/* ----------------------------------------------------------------- */
-/* Platform hooks — implement against the CC1101 on the STM32.       */
-/* ----------------------------------------------------------------- */
-extern int      utlp_phy_send(const uint8_t *buf, uint8_t len);
-extern void     utlp_phy_set_channel(uint8_t ch);
-extern uint32_t utlp_phy_timestamp(void);   /* GDO0-latched tick     */
+/* Platform hooks (utlp_phy_*) are declared in utlp_phy.h, included
+ * above; implement them against the CC1101 on the STM32. The device's
+ * utlp_phy_timestamp() is the GDO0-latched local tick. */
 
 #endif /* UTLP_DEVICE_H */

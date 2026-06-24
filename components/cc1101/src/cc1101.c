@@ -6,9 +6,11 @@
  * GDO0 fires at end-of-packet; a dedicated task drains the RX FIFO and
  * forwards good frames to the registered callback.
  *
- * The register block below is a working 433 MHz / 38.4 kBaud GFSK
- * starting point. Regenerate it with TI SmartRF Studio for the final
- * band, data rate and deviation before range testing.
+ * The register block below mirrors the STM32 tube's CC1101 radio config
+ * (868 MHz / ~40 kBaud 2-FSK) so both ends of the UTLP link agree on the
+ * over-air parameters. Only the role-specific state-machine register
+ * (MCSM1) differs: the router idles in RX and auto-returns to RX after a
+ * TX, whereas the slave drops to IDLE.
  */
 #include "cc1101.h"
 
@@ -68,26 +70,29 @@ static cc1101_rx_cb_t       s_rx_cb;
 static SemaphoreHandle_t    s_rx_sem;
 static volatile bool        s_present;
 
-/* 433 MHz / 38.4 kBaud GFSK, variable length, CRC on, status appended. */
+/* 868 MHz / ~40 kBaud 2-FSK, variable length, CRC on, status appended.
+ * Register values mirror the STM32 tube (see cc1101.c on the device). */
 static const uint8_t s_cfg[][2] = {
     {CC1101_IOCFG0,   0x06}, /* GDO0: asserts on sync, deasserts EOP   */
     {CC1101_FIFOTHR,  0x47},
     {CC1101_PKTLEN,   CC1101_MAX_PACKET},
     {CC1101_PKTCTRL1, 0x04}, /* APPEND_STATUS=1, no hw addr check      */
     {CC1101_PKTCTRL0, 0x05}, /* variable length + CRC                  */
+    {0x04, 0xD3},            /* SYNC1   (match tube)                    */
+    {0x05, 0x91},            /* SYNC0   (match tube)                    */
     {CC1101_CHANNR,   0x00},
     {0x0B, 0x06},            /* FSCTRL1                                 */
     {0x0C, 0x00},            /* FSCTRL0                                 */
-    {0x0D, 0x10},            /* FREQ2                                   */
-    {0x0E, 0xA7},            /* FREQ1                                   */
-    {0x0F, 0x62},            /* FREQ0  (~433 MHz)                       */
+    {0x0D, 0x21},            /* FREQ2                                   */
+    {0x0E, 0x65},            /* FREQ1                                   */
+    {0x0F, 0x6A},            /* FREQ0  (~868 MHz)                       */
     {0x10, 0xCA},            /* MDMCFG4                                 */
-    {0x11, 0x83},            /* MDMCFG3 (38.4 kBaud)                    */
-    {0x12, 0x13},            /* MDMCFG2 GFSK, 30/32 sync                */
+    {0x11, 0x93},            /* MDMCFG3 (~40 kBaud; matches tube)       */
+    {0x12, 0x03},            /* MDMCFG2 2-FSK, 30/32 sync (matches tube)*/
     {0x13, 0x22},            /* MDMCFG1                                 */
     {0x14, 0xF8},            /* MDMCFG0                                 */
     {0x15, 0x35},            /* DEVIATN                                 */
-    {CC1101_MCSM1, 0x0F},    /* CCA always; RX after both RX and TX     */
+    {CC1101_MCSM1, 0x0F},    /* router role: RX after both RX and TX    */
     {CC1101_MCSM0, 0x18},    /* auto-cal IDLE->RX/TX, PO_TIMEOUT        */
     {0x19, 0x16},            /* FOCCFG                                  */
     {0x1A, 0x6C},            /* BSCFG                                   */
